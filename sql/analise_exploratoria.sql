@@ -1,12 +1,13 @@
 -- Arquivo Análise Exploratória
 --------------------------------------------------------------------------
+-- Análise tabela customers
 -- Objetivo: entender a diferença entre customer_id e customer_unique_id.
 -- Achado: 99.441 cadastros, 96.096 pessoas reais
 SELECT COUNT(*) AS qtd_registros,
        COUNT(DISTINCT customer_unique_id) AS qtd_clientes,
 	   COUNT(DISTINCT customer_id) AS qtd_cadastros
 FROM customers;
---------------------------------------------------------------------------
+
 -- Pessoas com mais de um cadastro, da que tem mais para a que tem menos 
 -- Maior nº de cadastros de uma pessoa: 17
 SELECT customer_unique_id,
@@ -16,7 +17,7 @@ GROUP BY customer_unique_id
 HAVING COUNT(*) > 1
 ORDER BY qtd_cadastros DESC
 LIMIT 1;
---------------------------------------------------------------------------
+
 -- Quantidade de pessoas com mais de um cadastro: 2.997. 
 SELECT COUNT(*) AS pessoas_com_mais_de_um_cadastro
 FROM (SELECT customer_unique_id,
@@ -24,3 +25,66 @@ FROM (SELECT customer_unique_id,
              FROM customers
              GROUP BY customer_unique_id
              HAVING COUNT(*) > 1) AS lista;
+--------------------------------------------------------------------------
+-- Análise da tabela orders: 99441 pedidos
+SELECT COUNT(*) FROM orders;
+
+-- Quantidade de status possíveis: 8; 
+SELECT COUNT(DISTINCT order_status) 
+FROM orders;
+
+-- Quantidade de pedidos por status:
+SELECT order_status,
+	   COUNT(*) AS qtd_pedidos
+FROM orders
+GROUP BY order_status
+ORDER BY qtd_pedidos DESC;
+
+-- Período coberto pelos pedidos: 2016-09-04 21:15:19 - 2018-10-17 17:30:18
+SELECT MIN(order_purchase_timestamp) AS primeira_compra,
+       MAX(order_purchase_timestamp) AS ultima_compra
+FROM orders;
+
+-- Quantos nulos há em cada coluna de data:
+SELECT COUNT(*)
+FROM orders
+WHERE order_purchase_timestamp IS NULL;
+-- Achado: 0
+
+SELECT COUNT(*)
+FROM orders
+WHERE order_approved_at IS NULL;
+-- Achado: 160
+
+SELECT COUNT(*)
+FROM orders
+WHERE order_delivered_carrier_date IS NULL;
+-- Achado: 1783
+
+SELECT COUNT(*)
+FROM orders
+WHERE order_delivered_customer_date IS NULL;
+-- Achado: 2965
+
+SELECT COUNT(*)
+FROM orders
+WHERE order_estimated_delivery_date IS NULL;
+-- Achado: 0
+
+-- Pedidos sem data de entrega por status:
+SELECT order_status,
+	   COUNT(*) AS qtd_pedidos
+FROM orders
+WHERE order_delivered_customer_date IS NULL
+GROUP BY order_status
+ORDER BY qtd_pedidos DESC;
+-- Achado: Status em que os pedidos ainda não foram para entrega e delivered tem 8 sem data
+
+-- Status em que há datas de entrega registradas.
+SELECT order_status,
+	   COUNT(*) AS pedidos_com_data_entrega
+FROM orders
+WHERE order_delivered_customer_date IS NOT NULL
+GROUP BY order_status
+-- Achado: 96470 delivered e 6 canceled
+
