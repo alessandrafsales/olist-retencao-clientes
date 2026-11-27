@@ -40,16 +40,20 @@ Este projeto simula o trabalho de uma analista de Marketing e CRM de um marketpl
 3. Importe cada CSV na tabela correspondente, mapeando as colunas pelo nome (a ordem das colunas da tabela deve ser igual à do CSV).
 4. Execute os scripts de análise na pasta sql/.
 
-## Análises até agora (preliminares)
+## Análises até agora
 
 | Medida | Valor |
 |---|---|
 | Cadastros (`customer_id`) | 99.441 |
 | Pessoas distintas (`customer_unique_id`) | 96.096 |
-| Pessoas com mais de um cadastro | 2.997 (cerca de 3%) |
 | Maior número de cadastros de uma mesma pessoa | 17 |
+| Pedidos (`order_id`) | 99.441 |
+| Status dos pedidos (`order_status`) | 8 |
+| Período coberto pelos pedidos | 2016-09-04 21:15:19 - 2018-10-17 17:30:18 |
+| Pessoas com mais de um pedido (qualquer status)| 2.997 (cerca de 3%) |
+| Pessoas com mais de um pedido entregue | 2.801 |
 
-Esses números vêm apenas da tabela `customers`. A recompra **ainda não está confirmada**, porque falta cruzar com a tabela de pedidos (status, datas e entrega).
+
 
 ## Decisões e limitações
  **Três identificadores no Olist**: `order_id` identifica o pedido; `customer_id` é gerado a cada pedido; `customer_unique_id` identifica a pessoa. Por isso, pessoas são contadas por `customer_unique_id` e as tabelas são ligadas por `customer_id`.
@@ -59,6 +63,8 @@ Esses números vêm apenas da tabela `customers`. A recompra **ainda não está 
  **Sem dados de campanhas**: O dataset não traz canais de mídia nem campanhas pagas. A análise foca em perfil, valor, recompra e satisfação do cliente.
 
  **Período limitado**. Os dados cobrem apenas parte da operação da Olist e não representam o mercado como um todo.
+
+ **Datas de entrega inconsistentes.** Há 8 pedidos no status delivered sem data de entrega e 6 pedidos no status canceled com data de entrega.
 
 ## Próximos passos
 
