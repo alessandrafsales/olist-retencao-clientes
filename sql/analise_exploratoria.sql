@@ -85,6 +85,48 @@ SELECT order_status,
 	   COUNT(*) AS pedidos_com_data_entrega
 FROM orders
 WHERE order_delivered_customer_date IS NOT NULL
-GROUP BY order_status
+GROUP BY order_status;
 -- Achado: 96470 delivered e 6 canceled
 
+-- Pedidos sem cadastro correspondente em customers (linhas órfãs):
+SELECT COUNT(*) AS pedidos_orfaos
+FROM orders 
+LEFT JOIN customers ON orders.customer_id = customers.customer_id
+WHERE customers.customer_id IS NULL;
+-- Achado: 0
+
+-- Cadastros sem pedido correspondente em orders:
+SELECT COUNT(*) AS cadastros_sem_pedido
+FROM customers 
+LEFT JOIN orders ON customers.customer_id = orders.customer_id
+WHERE orders.customer_id IS NULL;
+-- Achado: 0 (relação um-para-um entre orders e customers)
+
+-- Quantidade de clientes com mais de 1 pedido registrado:  
+SELECT COUNT(*) AS pessoas_com_recompra_qualquer_status
+FROM (SELECT customers.customer_unique_id
+	    FROM orders 
+	    JOIN customers ON orders.customer_id = customers.customer_id
+		GROUP BY customers.customer_unique_id
+		HAVING COUNT(DISTINCT orders.order_id) > 1) AS lista;
+-- Achado: 2997
+
+-- Pessoas com mais de um pedido entregue:
+SELECT COUNT(*) AS pessoas_com_mais_de_um_entregue
+FROM (SELECT customers.customer_unique_id
+		FROM orders 
+		JOIN customers ON orders.customer_id = customers.customer_id
+		WHERE orders.order_status = 'delivered'
+		GROUP BY customers.customer_unique_id
+		HAVING COUNT(DISTINCT orders.order_id) > 1) AS lista;
+-- Achado: 2801
+
+-- Pessoas com mais de um pedido cancelado ou indisponível:
+SELECT COUNT(*) AS pessoas_com_mais_de_um_cancelado_ou_indisponivel
+FROM (SELECT customers.customer_unique_id
+		FROM orders 
+		JOIN customers ON orders.customer_id = customers.customer_id
+		WHERE order_status IN ('canceled', 'unavailable')
+		GROUP BY customers.customer_unique_id
+		HAVING COUNT(DISTINCT orders.order_id) > 1) AS lista;
+-- Achado: 13
