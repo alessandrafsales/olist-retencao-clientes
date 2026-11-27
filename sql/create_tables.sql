@@ -19,3 +19,9 @@ CREATE TABLE orders (
  	order_delivered_customer_date TIMESTAMP,  
  	order_estimated_delivery_date TIMESTAMP  
 ); 
+
+--------------------------------------------------------------------------------------
+-- Executar depois de importar os CSVs (customers antes de orders).
+-- Constraints
+ALTER TABLE orders
+ADD FOREIGN KEY (customer_id) REFERENCES customers (customer_id);
