@@ -130,3 +130,24 @@ FROM (SELECT customers.customer_unique_id
 		GROUP BY customers.customer_unique_id
 		HAVING COUNT(DISTINCT orders.order_id) > 1) AS lista;
 -- Achado: 13
+
+-- Taxa de recompra = pessoas com 2+ pedidos entregues / pessoas com 1+ pedido entregue.
+WITH recompradores AS (
+         SELECT customers.customer_unique_id
+	     FROM orders 
+		 JOIN customers ON orders.customer_id = customers.customer_id
+		 WHERE orders.order_status = 'delivered'
+		 GROUP BY customers.customer_unique_id
+		 HAVING COUNT(DISTINCT orders.order_id) > 1
+),
+compradores AS (
+		SELECT customers.customer_unique_id
+		FROM orders 
+		JOIN customers ON orders.customer_id = customers.customer_id
+		WHERE orders.order_status = 'delivered'
+		GROUP BY customers.customer_unique_id
+)
+SELECT (SELECT COUNT(*) FROM recompradores) AS qtd_recompradores,
+       (SELECT COUNT(*) FROM compradores)   AS qtd_compradores,
+       ROUND((SELECT COUNT(*) FROM recompradores)::numeric / (SELECT COUNT(*) FROM compradores),2) * 100 AS taxa_recompra_pct;
+-- Achado: recompradores 2801, compradores 93358, taxa 3,00%
