@@ -50,10 +50,10 @@ Este projeto simula o trabalho de uma analista de Marketing e CRM de um marketpl
 | Pedidos (`order_id`) | 99.441 |
 | Status dos pedidos (`order_status`) | 8 |
 | Período coberto pelos pedidos | 2016-09-04 21:15:19 - 2018-10-17 17:30:18 |
-| Pessoas com mais de um pedido (qualquer status)| 2.997 (cerca de 3%) |
-| Pessoas com mais de um pedido entregue | 2.801 |
-
-
+| Pessoas com mais de um pedido (qualquer status) | 2.997 |
+| Recompradores (2+ pedidos entregues) | 2.801 |
+| Compradores (1+ pedido entregue) | 93.358 |
+| Taxa de recompra | 3,00% |
 
 ## Decisões e limitações
  **Três identificadores no Olist**: `order_id` identifica o pedido; `customer_id` é gerado a cada pedido; `customer_unique_id` identifica a pessoa. Por isso, pessoas são contadas por `customer_unique_id` e as tabelas são ligadas por `customer_id`.
@@ -66,10 +66,14 @@ Este projeto simula o trabalho de uma analista de Marketing e CRM de um marketpl
 
  **Datas de entrega inconsistentes.** Há 8 pedidos no status delivered sem data de entrega e 6 pedidos no status canceled com data de entrega.
 
+ **Critérios de recompra.** Recompra = pessoa com 2 ou mais pedidos com status `delivered`. A base da taxa são as pessoas com pelo menos um pedido `delivered`. Pedidos cancelados ou indisponíveis não contam como compra.
+
+**Pessoas sem pedido entregue.** 2.738 pessoas (96.096 − 93.358) não têm nenhum pedido `delivered` e ficam fora da base da taxa de recompra.
+
 ## Próximos passos
 
 - [ ] Importar as demais tabelas e validar cada uma
-- [ ] Confirmar a taxa de recompra cruzando `customers` e `orders`
+- [x] Confirmar a taxa de recompra cruzando `customers` e `orders`
 - [ ] Construir a segmentação RFM em SQL
 - [ ] Modelar o esquema estrela e as medidas em DAX no Power BI
 - [ ] Montar o dashboard, os insights e as recomendações
